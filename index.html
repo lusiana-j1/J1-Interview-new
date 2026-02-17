@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>J1 Real Voice Interview - Full 52</title>
+
+<style>
+body{
+    font-family:Arial;
+    background:#eef2f7;
+    padding:20px;
+}
+#box{
+    background:white;
+    padding:25px;
+    border-radius:12px;
+    max-width:900px;
+    margin:auto;
+    box-shadow:0 0 20px rgba(0,0,0,0.1);
+}
+button{
+    padding:10px 15px;
+    border:none;
+    border-radius:6px;
+    margin-top:10px;
+    background:#1f2d3d;
+    color:white;
+}
+textarea{
+    width:100%;
+    height:130px;
+    margin-top:15px;
+    padding:10px;
+}
+#result{
+    margin-top:10px;
+    font-weight:bold;
+}
+#log{
+    margin-top:20px;
+    background:#f4f4f4;
+    padding:10px;
+    border-radius:6px;
+    max-height:250px;
+    overflow:auto;
+    font-size:13px;
+}
+</style>
+</head>
+<body>
+
+<div id="box">
+<h2>J1 Visa Real Voice Interview Simulator</h2>
+
+<p id="question">Press Start to begin interview</p>
+
+<textarea id="answer" placeholder="Your spoken answer will appear here..."></textarea>
+
+<br>
+<button onclick="startInterview()">Start Interview</button>
+<button onclick="startRecording()">🎤 Speak</button>
+<button onclick="submitAnswer()">Submit</button>
+
+<p id="result"></p>
+<div id="log"></div>
+</div>
+
+<script>
+
+let questions = [
+
+{q:`What will you do if your training does not match the training plan?`,
+keywords:["contact","sponsor","aligned","training plan"]},
+
+{q:`Do you plan to seek employment in the U.S. after your program?`,
+keywords:["no","return","indonesia","career"]},
+
+{q:`What is the start and end date of your program?`,
+keywords:["march","2026","2027"]},
+
+{q:`What category of J-1 are you applying for? Intern or Trainee?`,
+keywords:["trainee","food","beverage","management"]},
+
+{q:`What is your field of training according to your DS-2019?`,
+keywords:["restaurant","food","services","management"]},
+
+{q:`Who signed your DS-2019?`,
+keywords:["carmen","saunders"]},
+
+{q:`Where exactly will your training take place? (City & State)`,
+keywords:["casa","miami","florida"]},
+
+{q:`How many hours per week will you train?`,
+keywords:["32","40","hours"]},
+
+{q:`What is your training allowance?`,
+keywords:["19.50"]},
+
+{q:`Who is responsible for monitoring your program?`,
+keywords:["alliance","sponsor","monitoring"]},
+
+{q:`What will you learn in your first phase?`,
+keywords:["service","procedures","operations"]},
+
+{q:`How many phases are in your training plan?`,
+keywords:["four"]},
+
+{q:`What will you do in the final phase?`,
+keywords:["manage","independently","leadership"]},
+
+{q:`Will you replace a U.S. worker?`,
+keywords:["no","structured","training"]},
+
+{q:`How is this training different from regular employment?`,
+keywords:["structured","supervised","development","exchange"]},
+
+{q:`If there is a problem during your training, what will you do?`,
+keywords:["supervisor","sponsor","training plan"]},
+
+{q:`When did you graduate?`,
+keywords:["december","2023"]},
+
+{q:`Why did you stop working?`,
+keywords:["completed","contract","preparing"]},
+
+{q:`What did you study?`,
+keywords:["food","beverage","management"]},
+
+{q:`Why Miami?`,
+keywords:["host","company"]},
+
+{q:`Why this restaurant specifically?`,
+keywords:["mediterranean","experience","france"]},
+
+{q:`If you already have international experience in France, why do you still need this training in the U.S.?`,
+keywords:["operational","management","structured"]},
+
+{q:`If your training allowance is $19.50 per hour, how will you support yourself if expenses are higher?`,
+keywords:["savings","sufficient"]},
+
+{q:`What will you do if your training is very difficult?`,
+keywords:["adapt","guidance","learning"]},
+
+{q:`Why didn’t you apply for a program in another country?`,
+keywords:["united","standards","multicultural"]},
+
+{q:`What ties do you have to Indonesia?`,
+keywords:["family","career","indonesia"]},
+
+{q:`If a company in the U.S. offers you a full-time job after your training, what will you do?`,
+keywords:["decline","return","indonesia"]},
+
+{q:`Why should we approve your visa?`,
+keywords:["academic","experience","requirements"]},
+
+{q:`Who is your sponsor and what is their role in your program?`,
+keywords:["alliance","training plan","regulations"]},
+
+{q:`What will you do if there is a problem with your host company?`,
+keywords:["supervisor","sponsor","guidance"]},
+
+{q:`What is the main objective of your training program?`,
+keywords:["knowledge","operations","management"]},
+
+{q:`How does your training plan show progression from Phase 1 to Phase 4?`,
+keywords:["responsibility","independently"]},
+
+{q:`Who created your training plan?`,
+keywords:["raymond","supervisor","sponsor"]},
+
+{q:`Did you have an interview with your host company?`,
+keywords:["two","interviews"]},
+
+{q:`Why do you still need training if you already studied these subjects in school?`,
+keywords:["theoretical","practical","management"]},
+
+{q:`What did you learn in Cost Control?`,
+keywords:["costs","budgeting","financial"]},
+
+{q:`What did you learn in Hospitality Marketing?`,
+keywords:["marketing","customers","visibility"]},
+
+{q:`What did you learn in Restaurant Technology or System Operation?`,
+keywords:["pos","inventory","operations"]},
+
+{q:`What did you learn in Team Coordination and Leadership?`,
+keywords:["team","communication","leadership"]},
+
+{q:`What did you learn in Menu Planning or Nutrition?`,
+keywords:["menu","balanced"]},
+
+{q:`What did you learn in Customer Service?`,
+keywords:["communication","guests","professional"]},
+
+{q:`What did you learn in Food Safety or Hygiene?`,
+keywords:["food safety","hygiene","handling"]},
+
+{q:`What did you learn in Beverage Management?`,
+keywords:["beverage","inventory","costs"]},
+
+{q:`What did you learn in Human Resource Management?`,
+keywords:["staff","team","leadership"]},
+
+{q:`What did you learn in Financial Accounting for Hospitality?`,
+keywords:["cost","budgeting","financial"]},
+
+{q:`How does your academic background relate to your training plan in the U.S.?`,
+keywords:["diploma","france","aligns"]},
+
+{q:`Why can’t you get the same training in Indonesia?`,
+keywords:["standards","multicultural","management"]},
+
+{q:`If you are offered a management position in the United States after your program ends, what would you do?`,
+keywords:["decline","return","indonesia"]},
+
+{q:`Why do you think this training is not available in Indonesia?`,
+keywords:["international","structured","multicultural"]},
+
+{q:`How can you prove that you will return to Indonesia?`,
+keywords:["family","career","return"]},
+
+{q:`Who is your sponsor and what is their role in your program?`,
+keywords:["alliance","monitoring","training plan"]},
+
+{q:`What is the difference between a trainee and a regular employee?`,
+keywords:["structured","supervised","development","exchange"]}
+
+];
+
+let used = [];
+let current = {};
+
+function speak(text){
+let speech = new SpeechSynthesisUtterance(text);
+speech.lang="en-US";
+speech.rate=0.9;
+speechSynthesis.speak(speech);
+}
+
+function startInterview(){
+used=[];
+nextQuestion();
+}
+
+function nextQuestion(){
+if(used.length===questions.length){
+document.getElementById("question").innerHTML="Interview Finished";
+return;
+}
+let index;
+do{
+index=Math.floor(Math.random()*questions.length);
+}while(used.includes(index));
+
+used.push(index);
+current=questions[index];
+document.getElementById("question").innerHTML=current.q;
+document.getElementById("answer").value="";
+document.getElementById("result").innerHTML="";
+speak(current.q);
+}
+
+function startRecording(){
+let recognition = new(window.SpeechRecognition || window.webkitSpeechRecognition)();
+recognition.lang="en-US";
+recognition.start();
+recognition.onresult=function(event){
+document.getElementById("answer").value=event.results[0][0].transcript;
+}
+}
+
+function submitAnswer(){
+let userAnswer=document.getElementById("answer").value.toLowerCase();
+let score=0;
+
+current.keywords.forEach(word=>{
+if(userAnswer.includes(word)) score++;
+});
+
+let percent=score/current.keywords.length;
+
+if(percent>=0.6){
+document.getElementById("result").innerHTML="✅ Correct";
+}else{
+document.getElementById("result").innerHTML="❌ Incomplete / Missing key points";
+}
+
+document.getElementById("log").innerHTML+=
+"<b>Q:</b> "+current.q+
+"<br><b>Your Answer:</b> "+userAnswer+
+"<br><b>Result:</b> "+document.getElementById("result").innerHTML+
+"<hr>";
+
+setTimeout(nextQuestion,2000);
+}
+
+</script>
+</body>
+</html>
