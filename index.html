@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="UTF-8">
+<title>J1 Visa Interview Simulator</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f4f4f4;
+text-align:center;
+padding:40px;
+}
+
+.container{
+background:white;
+padding:30px;
+border-radius:12px;
+max-width:800px;
+margin:auto;
+box-shadow:0 0 15px rgba(0,0,0,0.2);
+}
+
+#avatar{
+width:260px;
+border-radius:10px;
+margin-bottom:20px;
+}
+
+#questionNumber{
+font-size:18px;
+color:#555;
+margin-bottom:10px;
+}
+
+#question{
+font-size:22px;
+font-weight:bold;
+margin-bottom:20px;
+}
+
+textarea{
+width:100%;
+height:90px;
+font-size:16px;
+padding:10px;
+}
+
+button{
+padding:12px 20px;
+margin:8px;
+font-size:16px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+}
+
+#reaction img{
+width:160px;
+margin-top:20px;
+}
+
+#score{
+margin-top:20px;
+font-size:18px;
+font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>J1 Visa Interview Simulator</h1>
+
+<img id="avatar"
+src="https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif">
+
+<div id="questionNumber"></div>
+
+<div id="question"></div>
+
+<textarea id="answerBox" placeholder="Type your answer or speak"></textarea>
+
+<br>
+
+<button onclick="startVoice()">🎤 Speak</button>
+<button onclick="checkAnswer()">Submit</button>
+<button onclick="nextQuestion()">Next Question</button>
+<button onclick="speakQuestion()">🔊 Repeat</button>
+
+<div id="reaction"></div>
+
+<div id="score">Score: 0</div>
+
+</div>
+
+<script>
+
+let current=0
+let score=0
+
+const questions=[
+
+{q:"What category of J-1 are you applying for?",a:"trainee food beverage management"},
+
+{q:"What did you study?",a:"food beverage management"},
+
+{q:"When did you graduate?",a:"december 14 2023"},
+
+{q:"How does your academic background relate to your training plan in the U.S.?",a:"diploma food beverage management internship france align training plan"},
+
+{q:"Why do you still need training if you already studied these subjects in school?",a:"theoretical foundation structured supervised practical training management skills"},
+
+{q:"What is the start and end date of your program?",a:"april 27 2026 april 26 2027"},
+
+{q:"What is your field of training according to your DS-2019?",a:"restaurant food services management"},
+
+{q:"Who signed your DS-2019?",a:"carmen esparolini saunders"},
+
+{q:"Who is your sponsor?",a:"alliance abroad group"},
+
+{q:"How did you know about the J1 program?",a:"friend participated returned indonesia"},
+
+{q:"What do you know about the J1 program?",a:"cultural exchange structured training skill development not employment"},
+
+{q:"Where will your training take place?",a:"casa neos riviera dining group miami florida"},
+
+{q:"Did you have an interview with the host company?",a:"two interviews selected"},
+
+{q:"Who created your training plan?",a:"supervisor raymond leung sponsor coordination"},
+
+{q:"What is the main objective of your training program?",a:"develop knowledge restaurant operations service standards management skills structured training"},
+
+{q:"What will you do during your training?",a:"learn restaurant standards operations menu beverage knowledge guest service supervision"},
+
+{q:"What level do you expect by the end of your program?",a:"advanced trainee manage full service section leadership skills"},
+
+{q:"How will this training help you in the future?",a:"strengthen management skills operational training higher role indonesia"},
+
+{q:"How many hours per week will you train?",a:"32 40 hours per week"},
+
+{q:"What is your training allowance?",a:"19.50 per hour"},
+
+{q:"How will you support yourself if expenses are higher?",a:"personal savings allowance living expenses"},
+
+{q:"Will you replace a U.S worker?",a:"no structured training not employment"},
+
+{q:"How is this training different from regular employment?",a:"structured supervised training professional development cultural exchange"},
+
+{q:"What will you do if training does not match the training plan?",a:"contact sponsor align approved training plan"},
+
+{q:"What will you do if the training is difficult?",a:"adapt ask supervisor continue learning"},
+
+{q:"If there is a problem during training?",a:"inform supervisor contact sponsor"},
+
+{q:"Why did you choose the United States?",a:"high hospitality standards multicultural environment"},
+
+{q:"Why Miami?",a:"international hospitality destination multicultural environment"},
+
+{q:"Why this restaurant?",a:"mediterranean concept experience corsica south france"},
+
+{q:"Why do you still need U.S training if you worked in France?",a:"previous experience operational structured management training"},
+
+{q:"Why didn't you choose another country?",a:"advanced hospitality industry structured training"},
+
+{q:"What is the purpose of joining the J1 program?",a:"structured training cultural exchange develop hospitality career"},
+
+{q:"Why did you stop working?",a:"completed previous contract preparing j1 training"},
+
+{q:"What do your parents do?",a:"self employed coffee shop farming"},
+
+{q:"Do you plan to work in the U.S after the program?",a:"no return indonesia career food beverage"},
+
+{q:"What ties do you have to Indonesia?",a:"family indonesia career plan indonesia"},
+
+{q:"If a U.S company offers you a job what will you do?",a:"politely decline return indonesia"},
+
+{q:"Why should we approve your visa?",a:"academic background experience align training program requirements j1 trainee"}
+
+]
+
+function speak(text){
+
+let speech=new SpeechSynthesisUtterance(text)
+
+speech.lang="en-US"
+speech.rate=0.9
+
+speechSynthesis.speak(speech)
+
+}
+
+function loadQuestion(){
+
+document.getElementById("questionNumber").innerText =
+"Question "+(current+1)+" / "+questions.length
+
+document.getElementById("question").innerText=questions[current].q
+
+document.getElementById("answerBox").value=""
+
+document.getElementById("reaction").innerHTML=""
+
+speakQuestion()
+
+}
+
+function speakQuestion(){
+
+speak(questions[current].q)
+
+}
+
+function similarity(a,b){
+
+a=a.toLowerCase()
+b=b.toLowerCase()
+
+let score=0
+let words=b.split(" ")
+
+for(let w of words){
+
+if(a.includes(w)){
+score++
+}
+
+}
+
+return score/words.length
+
+}
+
+function happy(){
+
+document.getElementById("reaction").innerHTML=
+'<img src="https://media.giphy.com/media/111ebonMs90YLu/giphy.gif">'
+
+score++
+
+document.getElementById("score").innerText="Score: "+score
+
+speak("Awww Lusiana!")
+
+}
+
+function close(){
+
+document.getElementById("reaction").innerHTML=
+'<img src="https://media.giphy.com/media/3oriO0OEd9QIDdllqo/giphy.gif">'
+
+speak("You got this Lusiana!")
+
+}
+
+function wrong(){
+
+document.getElementById("reaction").innerHTML=
+'<img src="https://media.giphy.com/media/3o6ZtaO9BZHcOjmErm/giphy.gif">'
+
+speak("Iiiihhh Lusianaaa!")
+
+}
+
+function checkAnswer(){
+
+let user=document.getElementById("answerBox").value
+
+let correct=questions[current].a
+
+let sim=similarity(user,correct)
+
+if(sim>0.7){
+
+happy()
+
+}
+
+else if(sim>0.4){
+
+close()
+
+}
+
+else{
+
+wrong()
+
+}
+
+}
+
+function nextQuestion(){
+
+current++
+
+if(current>=questions.length){
+
+alert("Interview finished! Your score: "+score)
+
+current=0
+score=0
+
+document.getElementById("score").innerText="Score: 0"
+
+}
+
+loadQuestion()
+
+}
+
+function startVoice(){
+
+let recognition=
+new(window.SpeechRecognition||window.webkitSpeechRecognition)()
+
+recognition.lang="en-US"
+
+recognition.start()
+
+recognition.onresult=function(event){
+
+let text=event.results[0][0].transcript
+
+document.getElementById("answerBox").value=text
+
+}
+
+}
+
+loadQuestion()
+
+</script>
+
+</body>
+</html>
